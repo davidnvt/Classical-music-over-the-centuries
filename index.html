@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>IELTS Reading: Classical Music & Technology | Interactive Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f2f5f9;
+            height: 100vh;
+            overflow: hidden;
+            font-size: 14px;
+            color: #1e2a3e;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e9edf2;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b9c4cf;
+            border-radius: 10px;
+        }
+        .dashboard {
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+        .reading-panel {
+            width: 55%;
+            background: #ffffff;
+            overflow-y: auto;
+            padding: 28px 32px;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.02);
+            border-right: 1px solid #e6edf4;
+        }
+        .quiz-panel {
+            width: 45%;
+            background: #f8fafd;
+            overflow-y: auto;
+            padding: 24px 28px;
+        }
+        .reading-panel h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0b2b3b;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .reading-panel h1 i {
+            color: #2c7da0;
+            font-size: 1.6rem;
+        }
+        .reading-panel .passage-meta {
+            font-size: 0.75rem;
+            color: #5b7a9a;
+            border-bottom: 1px solid #e9edf2;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .reading-panel p {
+            font-size: 0.85rem;
+            line-height: 1.65;
+            color: #1e2f3c;
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+        .section-letter {
+            font-weight: 800;
+            color: #2c7da0;
+            margin-right: 6px;
+            background: #eef4fa;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 60px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            width: fit-content;
+        }
+        .quiz-card {
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 28px;
+            padding: 20px 24px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f8;
+        }
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0b3b4f;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #2c9c6e;
+            display: inline-block;
+        }
+        .instruction {
+            background: #f0f6fa;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            color: #2c4e6e;
+            margin-bottom: 20px;
+            line-height: 1.45;
+            border-left: 3px solid #2c9c6e;
+        }
+        /* Headings drag area */
+        .headings-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: #fefaf0;
+            padding: 12px;
+            border-radius: 28px;
+            border: 1px solid #ffe1b3;
+            min-height: 70px;
+        }
+        .heading-drag {
+            background: white;
+            border: 2px solid #2c9c6e;
+            border-radius: 40px;
+            padding: 6px 18px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: grab;
+            user-select: none;
+            transition: 0.1s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            white-space: nowrap;
+        }
+        .heading-drag:active { cursor: grabbing; }
+        .heading-drag.dragging { opacity: 0.4; }
+        .drop-slot {
+            background: #f8f9fc;
+            border: 2px dashed #b9c4cf;
+            border-radius: 20px;
+            min-width: 200px;
+            max-width: 100%;
+            padding: 6px 12px;
+            font-weight: 500;
+            font-size: 0.7rem;
+            color: #2c5a6e;
+            transition: 0.1s;
+            margin-bottom: 12px;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .drop-slot.drag-over { background: #e0f0e8; border-color: #2c9c6e; }
+        .drop-slot.filled { background: #e6f4ea; border: 2px solid #2c9c6e; color: #1f5e3a; cursor: grab; }
+        .para-block {
+            margin-bottom: 1rem;
+        }
+        /* Multiple choice groups */
+        .multi-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 12px 0 8px;
+        }
+        .multi-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #f9fbfe;
+            padding: 10px 14px;
+            border-radius: 20px;
+            border: 1px solid #e2e9f0;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+        .multi-option input {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #2c9c6e;
+            flex-shrink: 0;
+        }
+        .selection-counter {
+            font-size: 0.65rem;
+            color: #c97e00;
+            margin-top: 8px;
+            text-align: right;
+            font-weight: 500;
+        }
+        /* Summary input */
+        .summary-input {
+            display: inline-block;
+            width: 130px;
+            margin: 0 4px;
+            vertical-align: middle;
+        }
+        .summary-input input {
+            width: 100%;
+            padding: 6px 8px;
+            font-size: 0.75rem;
+            border-radius: 40px;
+            border: 1.5px solid #dce5ec;
+            background: white;
+            text-align: center;
+            font-family: 'Inter', monospace;
+        }
+        .summary-input input:focus {
+            border-color: #2c9c6e;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(44,156,110,0.2);
+        }
+        .summary-title {
+            font-weight: 800;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 14px;
+            color: #0b3b4f;
+            background: #eef4fa;
+            padding: 6px 12px;
+            border-radius: 40px;
+            display: block;
+        }
+        .btn-submit {
+            background: #2c7da0;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin-top: 16px;
+        }
+        .btn-submit:hover { background: #1f5e7e; transform: translateY(-1px); }
+        .btn-submit:disabled { background: #b9cfdf; cursor: not-allowed; }
+        .score-area {
+            background: #ffffff;
+            border-radius: 60px;
+            padding: 8px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            border: 1px solid #e2edf5;
+        }
+        .score-badge {
+            background: #2c9c6e;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .reset-quiz {
+            background: #f0f4f9;
+            border: 1px solid #d0dee9;
+            color: #2c5a6e;
+            border-radius: 60px;
+            padding: 5px 16px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .explanation-box {
+            background: #fef8e7;
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-size: 0.7rem;
+            margin-top: 12px;
+            border-left: 4px solid #f4b942;
+            display: none;
+            line-height: 1.45;
+        }
+        .explanation-box.show { display: block; }
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e2f3c;
+            color: #ffecb3;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            z-index: 2000;
+            animation: fadeOut 2s forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        @media (max-width: 950px) {
+            .dashboard { flex-direction: column; }
+            .reading-panel, .quiz-panel { width: 100%; height: auto; border-right: none; }
+            body { overflow: auto; height: auto; }
+            .dashboard { height: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- LEFT: READING PASSAGE (Classical music over the centuries) -->
+    <div class="reading-panel">
+        <div class="brand-header">
+            <i class="fas fa-graduation-cap"></i>
+            <span>IELTS ACADEMIC READING</span>
+            <i class="fas fa-music"></i>
+        </div>
+        <h1><i class="fas fa-headphones"></i> Classical music over the centuries</h1>
+        <div class="passage-meta">
+            <span><i class="far fa-clock"></i> ⏱️ 20 minutes</span>
+            <span><i class="fas fa-question-circle"></i> Questions 14–26</span>
+        </div>
+        <p><span class="section-letter">A</span> The production of any great art form, and classical music is no exception, does not usually occur in a society dominated by the basic material demands of food and shelter. Art and music have flourished in those periods of history, and those parts of society, in which the luxury of free time and material wealth has allowed such a culture to take precedence over more material matters. In the medieval European world, it was thus primarily in the closed communities of the church and monastery, and royal courts that music, literature and learning were able to flourish.</p>
+        <p><span class="section-letter">B</span> It was until the 18th century that this situation changed to any great extent, and the rise of an economically independent middle class meant that concert going became a public activity for anyone who cared to buy a ticket. It is worth remembering that the idea of classical music widely accepted today did not exist until about 300 years ago. Performing music in concert halls to a paying audience, as something inherently pleasurable and significant, was pretty much unheard of until the 18th century, and not widely established until the 19th. The concert venue, the audience, and the idea of 'masterpieces' of classical music, were all effectively invented during the course of the 18th century – in London, Paris, Vienna, Berlin and other European cities where the arts in general were blossoming.</p>
+        <p><span class="section-letter">C</span> Today, music that was originally written for a concert venue may appear, out of its original context, in an advert or film. Conversely, music written specifically for films is sometimes performed live. But nothing has changed music over the last century more radically than the invention and dissemination of recording technologies. However, although Thomas Edison originally developed the phonograph in 1877, and wax cylinders were used as early as the 1880s for recording music, commercial recordings of music were not generally available to the majority until the 1920s. From the mid-1980s onwards, the vinyl disc gradually gave way to the new technology of the CD, but just a decade later, the digital MP3 file was already displacing the CD as the favoured way to produce recorded music. Yet now, people have more music stored on their phones or computers—which they can call up with the touch of a finger—than the world has been contained on all the metres of library shelves of a proud 'record collector' of the 20th century.</p>
+        <p><span class="section-letter">D</span> Before recording, music was a social event—it involved one or more people coming together to make music. The music lasted for as long as the musicians sang or played and then it was over. Therefore, the only music that was heard tended to be composition by recent or living musicians, probably working in the locality; it was rare to hear music from a past generation, distant place or culture. Even when music became professionalized, people who wanted to listen to music went to a specific venue, at a specific time, to hear musicians create a one-off event.</p>
+        <p><span class="section-letter">E</span> These days, however, technology makes almost all the world's music instantly and constantly available to anyone with access to simple and cheap gadgets designed for playing it. Music thus floats free of any specific occasion or venue. It is no longer restricted to a particular audience or group of musicians. For the first time, music (any music) can be an entirely personal affair. This is one of the reasons that the 'classical' label becomes harder to pin down. One of its distinctive aspects—a performance defined by concert halls and opera houses—is dissolved by digital recording formats. As a consequence all music, classical music included, can become any person's soundtrack for activities such as commuting, exercising or shopping.</p>
+        <p><span class="section-letter">F</span> The ubiquity of music as recorded sound means that it's very easy to overlook perhaps the most definitive aspect of the classical music tradition—the fact that it is written or notated music. Though classical music may lack a precise definition today and mean quite different things to different people, at its heart is the idea of a music that has remained viable over the years because it was written down in some form. The origin of what music historians think of as classical music dates from the ninth century, when a system of musical notation was first developed. Before this time, singers in religious services in cathedrals or monasteries had to learn by heart a huge repertory of chants. The first attempts to notate music were intended to help them remember these. Over the next thousand years, notation became more complex, incorporating such aspects as rhythm and pitch, allowing composers to rework and refine their musical ideas. Put very simply, the history of classical music, in all its varied forms, is the history of a tradition that grew out of the possibilities of musical notation.</p>
+    </div>
+
+    <!-- RIGHT: QUIZ PANEL -->
+    <div class="quiz-panel">
+        <div class="score-area">
+            <span><i class="fas fa-chart-line"></i> IELTS READING SCORE</span>
+            <span class="score-badge" id="scoreDisplay">0 / 13</span>
+            <button class="reset-quiz" id="resetQuizBtn"><i class="fas fa-undo-alt"></i> Reset</button>
+        </div>
+        <div id="quiz-container"></div>
+    </div>
+</div>
+
+<script>
+    // ========== CORRECT ANSWERS ==========
+    const CORRECT = {
+        // Headings 14-19
+        q14: "iii", q15: "ii", q16: "v", q17: "vi", q18: "i", q19: "vii",
+        // MCQ 20-21 (recording technologies)
+        mc20_21: ["C", "E"],
+        // MCQ 22-23 (musical notation)
+        mc22_23: ["B", "D"],
+        // Summary 24-26
+        q24: "audience",
+        q25: "halls",
+        q26: "soundtrack"
+    };
+
+    // Heading list (numerals + full text)
+    const headingFull = [
+        { numeral: "i", text: "i Music comes to be enjoyed in a large variety of situations" },
+        { numeral: "ii", text: "ii More people gain access to live music" },
+        { numeral: "iii", text: "iii A focus on survival limits the practice of classical music" },
+        { numeral: "iv", text: "iv A clash of musical styles takes place" },
+        { numeral: "v", text: "v A range of scientific advances brings music to a wider audience" },
+        { numeral: "vi", text: "vi Listening to music being limited to live performances" },
+        { numeral: "vii", text: "vii How classical music has managed to survive for centuries" }
+    ];
+
+    let user = {
+        q14: "", q15: "", q16: "", q17: "", q18: "", q19: "",
+        mc20_21: [],
+        mc22_23: [],
+        q24: "", q25: "", q26: ""
+    };
+    let submitted = false;
+    let dragHeadingNumeral = null;
+
+    function showMessage(text) {
+        let div = document.createElement('div');
+        div.className = 'toast-msg';
+        div.innerText = text;
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 2000);
+    }
+
+    // Limit checkboxes
+    function setupLimit(groupId, maxSel, userArrName) {
+        const group = document.getElementById(groupId);
+        if (!group) return;
+        const checkboxes = group.querySelectorAll('input[type="checkbox"]');
+        const updateCounter = () => {
+            let checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+            let counter = group.parentNode.querySelector('.selection-counter');
+            if (!counter) {
+                counter = document.createElement('div');
+                counter.className = 'selection-counter';
+                group.parentNode.appendChild(counter);
+            }
+            counter.innerText = `✓ ${checked} of ${maxSel} selected`;
+            counter.style.color = checked === maxSel ? "#2c9c6e" : "#c97e00";
+        };
+        const handler = (e) => {
+            const cb = e.target;
+            let currentChecked = Array.from(checkboxes).filter(c => c.checked).length;
+            if (cb.checked && currentChecked > maxSel) {
+                cb.checked = false;
+                showMessage(`You can only select ${maxSel} options.`);
+                user[userArrName] = user[userArrName].filter(v => v !== cb.value);
+            } else {
+                const val = cb.value;
+                if (cb.checked) {
+                    if (!user[userArrName].includes(val)) user[userArrName].push(val);
+                } else {
+                    user[userArrName] = user[userArrName].filter(v => v !== val);
+                }
+            }
+            updateCounter();
+        };
+        checkboxes.forEach(cb => {
+            cb.removeEventListener('change', handler);
+            cb.addEventListener('change', handler);
+        });
+        updateCounter();
+    }
+
+    // Drag-drop helpers
+    function onDragStart(e) {
+        const card = e.target.closest('.heading-drag');
+        if (card) {
+            dragHeadingNumeral = card.getAttribute('data-heading');
+            e.dataTransfer.setData("text/plain", dragHeadingNumeral);
+            card.classList.add('dragging');
+            return;
+        }
+        const slot = e.target.closest('.drop-slot');
+        if (slot && slot.classList.contains('filled')) {
+            const paraId = slot.getAttribute('data-para');
+            const heading = user[`q${paraId}`];
+            if (heading) {
+                dragHeadingNumeral = heading;
+                e.dataTransfer.setData("text/plain", heading);
+                slot.classList.add('dragging');
+            }
+        }
+    }
+    function onDragEnd(e) {
+        document.querySelectorAll('.heading-drag, .drop-slot').forEach(el => el.classList.remove('dragging'));
+        dragHeadingNumeral = null;
+    }
+    function onDragOver(e) {
+        e.preventDefault();
+        const slot = e.target.closest('.drop-slot');
+        if (slot) slot.classList.add('drag-over');
+    }
+    function onDragLeave(e) {
+        const slot = e.target.closest('.drop-slot');
+        if (slot) slot.classList.remove('drag-over');
+    }
+    function onDrop(e) {
+        e.preventDefault();
+        const slot = e.target.closest('.drop-slot');
+        if (slot) {
+            slot.classList.remove('drag-over');
+            const newNumeral = dragHeadingNumeral || e.dataTransfer.getData("text/plain");
+            if (!newNumeral) return;
+            const paraId = slot.getAttribute('data-para');
+            const old = user[`q${paraId}`];
+            if (old === newNumeral) return;
+            if (old && old !== "") addHeadingCardToList(old);
+            const dragged = document.querySelector(`.heading-drag[data-heading="${newNumeral}"]`);
+            if (dragged && dragged.parentNode) dragged.remove();
+            user[`q${paraId}`] = newNumeral;
+            const full = headingFull.find(h => h.numeral === newNumeral)?.text || newNumeral;
+            slot.innerHTML = full;
+            slot.classList.add('filled');
+            slot.setAttribute('draggable', 'true');
+            return;
+        }
+        const container = e.target.closest('#drag-headings-container');
+        if (container) {
+            const heading = dragHeadingNumeral || e.dataTransfer.getData("text/plain");
+            if (!heading) return;
+            let paraToClear = null;
+            for (let i = 14; i <= 19; i++) if (user[`q${i}`] === heading) { paraToClear = i; break; }
+            if (paraToClear) {
+                user[`q${paraToClear}`] = "";
+                const slot = document.getElementById(`drop-${paraToClear}`);
+                if (slot) {
+                    slot.innerHTML = `<strong>${paraToClear}</strong>`;
+                    slot.classList.remove('filled');
+                    slot.setAttribute('draggable', 'false');
+                }
+                addHeadingCardToList(heading);
+            }
+        }
+    }
+    function addHeadingCardToList(numeral) {
+        const container = document.getElementById('drag-headings-container');
+        if (!container) return;
+        if (container.querySelector(`.heading-drag[data-heading="${numeral}"]`)) return;
+        const data = headingFull.find(h => h.numeral === numeral);
+        if (!data) return;
+        const card = document.createElement('div');
+        card.className = 'heading-drag';
+        card.setAttribute('draggable', 'true');
+        card.setAttribute('data-heading', numeral);
+        card.textContent = data.text;
+        card.addEventListener('dragstart', onDragStart);
+        card.addEventListener('dragend', onDragEnd);
+        container.appendChild(card);
+    }
+    function rebuildHeadings() {
+        const container = document.getElementById('drag-headings-container');
+        if (!container) return;
+        container.innerHTML = '';
+        const used = [];
+        for (let i = 14; i <= 19; i++) if (user[`q${i}`]) used.push(user[`q${i}`]);
+        headingFull.forEach(h => {
+            if (!used.includes(h.numeral)) {
+                const card = document.createElement('div');
+                card.className = 'heading-drag';
+                card.setAttribute('draggable', 'true');
+                card.setAttribute('data-heading', h.numeral);
+                card.textContent = h.text;
+                card.addEventListener('dragstart', onDragStart);
+                card.addEventListener('dragend', onDragEnd);
+                container.appendChild(card);
+            }
+        });
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        if (!container) return;
+
+        let html = `<div class="quiz-card">
+            <div class="section-title">📌 Questions 14–19 (Matching Headings)</div>
+            <div class="instruction">Drag the correct heading onto each paragraph box. Drag from a paragraph back to the list to remove.</div>
+            <div class="headings-container" id="drag-headings-container"></div>
+        </div>`;
+
+        // MCQ 20-21 (Recording technologies)
+        html += `<div class="quiz-card">
+            <div class="section-title">🎧 Questions 20 & 21</div>
+            <div class="instruction">Choose <strong>TWO</strong> letters, A–E. Which TWO statements does the writer make about recording technologies?</div>
+            <div class="multi-group" id="group20_21">
+                <div class="multi-option"><input type="checkbox" value="A"> <label><strong>A</strong> The vinyl disc was relatively easy to damage</label></div>
+                <div class="multi-option"><input type="checkbox" value="B"> <label><strong>B</strong> The sound quality from wax cylinders was inferior to that of the phonograph</label></div>
+                <div class="multi-option"><input type="checkbox" value="C"> <label><strong>C</strong> Electronic storage allows people to keep a vast amount of music</label></div>
+                <div class="multi-option"><input type="checkbox" value="D"> <label><strong>D</strong> Recorded music sold well immediately after Edison invented the phonograph</label></div>
+                <div class="multi-option"><input type="checkbox" value="E"> <label><strong>E</strong> The CD was popular for a relatively brief period</label></div>
+            </div>
+            <div id="exp-20-21" class="explanation-box"></div>
+        </div>`;
+
+        // MCQ 22-23 (Musical notation)
+        html += `<div class="quiz-card">
+            <div class="section-title">📜 Questions 22 & 23</div>
+            <div class="instruction">Choose <strong>TWO</strong> letters, A–E. Which TWO statements does the writer make about musical notation?</div>
+            <div class="multi-group" id="group22_23">
+                <div class="multi-option"><input type="checkbox" value="A"> <label><strong>A</strong> The way it is interpreted has changed over time</label></div>
+                <div class="multi-option"><input type="checkbox" value="B"> <label><strong>B</strong> It was originally designed as a memory aid</label></div>
+                <div class="multi-option"><input type="checkbox" value="C"> <label><strong>C</strong> It is often ignored by classical musicians today</label></div>
+                <div class="multi-option"><input type="checkbox" value="D"> <label><strong>D</strong> Classical music could not have survived without it</label></div>
+                <div class="multi-option"><input type="checkbox" value="E"> <label><strong>E</strong> Its importance diminished with the arrival of recording</label></div>
+            </div>
+            <div id="exp-22-23" class="explanation-box"></div>
+        </div>`;
+
+        // Summary 24-26 with bold centered title (exactly as requested)
+        html += `<div class="quiz-card">
+            <div class="section-title">📝 Questions 24–26 (Summary Completion)</div>
+            <div class="instruction">Complete the summary using <strong>ONE WORD ONLY</strong> from the passage.</div>
+            <div style="background:#f0f4fa; padding:12px; border-radius:18px; margin-bottom:8px;">
+                <div class="summary-title"><strong>The impact of today's technology on music</strong></div>
+                <div style="font-size:0.73rem; line-height:1.6;">
+                These days, the world's music is instantly and constantly available to almost everyone. Thus, music is no longer tied to a particular location or occasion, nor is it associated with a group of musicians or a specific <span class="summary-input"><input type="text" id="inp-24" placeholder="24" value="${user.q24}"></span>. 
+                It can become uniquely in its history, completely personal to each and every individual. Thanks to digital recording, the need for venues such as opera houses or <span class="summary-input"><input type="text" id="inp-25" placeholder="25" value="${user.q25}"></span> where concerts are performed has vanished. 
+                Digitization has also made it possible for people to treat music as a <span class="summary-input"><input type="text" id="inp-26" placeholder="26" value="${user.q26}"></span> to their daily activities.
+                </div>
+            </div>
+            <div id="exp-summary" class="explanation-box"></div>
+        </div>`;
+
+        html += `<button id="submitBtn" class="btn-submit" ${submitted ? 'disabled' : ''}>✅ Check Answers & Show Explanations</button>`;
+        container.innerHTML = html;
+
+        // Rebuild heading slots & drop zones
+        rebuildHeadings();
+        for (let i = 14; i <= 19; i++) {
+            const slot = document.getElementById(`drop-${i}`);
+            if (!slot) {
+                // create drop slots if missing (they should be in passage)
+                const paraDiv = document.getElementById(`para-${i}`);
+                if (paraDiv) {
+                    const newSlot = document.createElement('div');
+                    newSlot.className = 'drop-slot';
+                    newSlot.id = `drop-${i}`;
+                    newSlot.setAttribute('data-para', i);
+                    paraDiv.insertBefore(newSlot, paraDiv.firstChild);
+                }
+            }
+            const existingSlot = document.getElementById(`drop-${i}`);
+            if (existingSlot) {
+                if (user[`q${i}`]) {
+                    const txt = headingFull.find(h => h.numeral === user[`q${i}`])?.text || user[`q${i}`];
+                    existingSlot.innerHTML = txt;
+                    existingSlot.classList.add('filled');
+                    existingSlot.setAttribute('draggable', 'true');
+                } else {
+                    existingSlot.innerHTML = `<strong>${i}</strong>`;
+                    existingSlot.classList.remove('filled');
+                    existingSlot.setAttribute('draggable', 'false');
+                }
+                existingSlot.addEventListener('dragover', onDragOver);
+                existingSlot.addEventListener('dragleave', onDragLeave);
+                existingSlot.addEventListener('drop', onDrop);
+                existingSlot.addEventListener('dragstart', onDragStart);
+                existingSlot.addEventListener('dragend', onDragEnd);
+            }
+        }
+        const headingsContainer = document.getElementById('drag-headings-container');
+        if (headingsContainer) {
+            headingsContainer.addEventListener('dragover', e => e.preventDefault());
+            headingsContainer.addEventListener('drop', onDrop);
+        }
+
+        if (!submitted) {
+            // Sync initial checkboxes from user data
+            const syncGroup = (groupId, arr) => {
+                const group = document.getElementById(groupId);
+                if (group) {
+                    const cbs = group.querySelectorAll('input');
+                    cbs.forEach(cb => { if (arr.includes(cb.value)) cb.checked = true; });
+                }
+            };
+            syncGroup('group20_21', user.mc20_21);
+            syncGroup('group22_23', user.mc22_23);
+            setupLimit('group20_21', 2, 'mc20_21');
+            setupLimit('group22_23', 2, 'mc22_23');
+
+            document.getElementById('inp-24')?.addEventListener('input', (e) => user.q24 = e.target.value.trim().toLowerCase());
+            document.getElementById('inp-25')?.addEventListener('input', (e) => user.q25 = e.target.value.trim().toLowerCase());
+            document.getElementById('inp-26')?.addEventListener('input', (e) => user.q26 = e.target.value.trim().toLowerCase());
+
+            document.getElementById('submitBtn')?.addEventListener('click', evaluateQuiz);
+        }
+    }
+
+    function getExplanation(qId) {
+        const map = {
+            q14: "Para A: art flourishes only when survival not the focus → 'focus on survival limits classical music' (iii).",
+            q15: "Para B: middle class, public concerts → 'more people gain access to live music' (ii).",
+            q16: "Para C: recording technologies from phonograph to MP3 → 'scientific advances bring music to wider audience' (v).",
+            q17: "Para D: before recording, music only live, specific time/place → 'listening limited to live performances' (vi).",
+            q18: "Para E: digital tech → music anywhere, personal soundtrack → 'music enjoyed in variety of situations' (i).",
+            q19: "Para F: classical music survived due to notation → 'how classical music survived centuries' (vii).",
+            mc20_21: "Recording technologies: vast storage (C), CD popular briefly (E).",
+            mc22_23: "Notation: originally memory aid (B); classical music couldn't survive without it (D).",
+            summary: "audience (para E), halls (concert halls, para E), soundtrack (para E)"
+        };
+        return map[qId] || "Refer to passage.";
+    }
+
+    function evaluateQuiz() {
+        submitted = true;
+        let total = 0;
+        // Headings 14-19
+        for (let i = 14; i <= 19; i++) {
+            const ok = (user[`q${i}`] === CORRECT[`q${i}`]);
+            if (ok) total++;
+            const slot = document.getElementById(`drop-${i}`);
+            if (slot && slot.parentElement) {
+                let exp = document.getElementById(`exp-${i}`);
+                if (!exp) {
+                    exp = document.createElement('div');
+                    exp.id = `exp-${i}`;
+                    exp.className = 'explanation-box';
+                    slot.parentElement.appendChild(exp);
+                }
+                exp.innerHTML = `<strong>${ok ? '✅ Correct' : '❌ Incorrect'}</strong><br>Your: ${user[`q${i}`] || '—'} | Correct: ${CORRECT[`q${i}`]}<br><br>📖 ${getExplanation(`q${i}`)}`;
+                exp.classList.add('show');
+            }
+        }
+        // MCQ 20-21
+        const sel1 = user.mc20_21.slice().sort();
+        const corr1 = CORRECT.mc20_21.slice().sort();
+        const score1 = (sel1.length === 2 && sel1[0] === corr1[0] && sel1[1] === corr1[1]) ? 2 : 0;
+        total += score1;
+        const exp1 = document.getElementById('exp-20-21');
+        if (exp1) {
+            exp1.innerHTML = `<strong>Score: ${score1}/2</strong><br>Your: ${sel1.join(', ') || 'none'} | Correct: ${corr1.join(', ')}<br><br>${getExplanation('mc20_21')}`;
+            exp1.classList.add('show');
+        }
+        // MCQ 22-23
+        const sel2 = user.mc22_23.slice().sort();
+        const corr2 = CORRECT.mc22_23.slice().sort();
+        const score2 = (sel2.length === 2 && sel2[0] === corr2[0] && sel2[1] === corr2[1]) ? 2 : 0;
+        total += score2;
+        const exp2 = document.getElementById('exp-22-23');
+        if (exp2) {
+            exp2.innerHTML = `<strong>Score: ${score2}/2</strong><br>Your: ${sel2.join(', ') || 'none'} | Correct: ${corr2.join(', ')}<br><br>${getExplanation('mc22_23')}`;
+            exp2.classList.add('show');
+        }
+        // Summary 24-26
+        let sumScore = 0;
+        let sumHtml = '';
+        for (let i = 24; i <= 26; i++) {
+            const userAns = user[`q${i}`];
+            const correctAns = CORRECT[`q${i}`];
+            const ok = (userAns === correctAns);
+            if (ok) sumScore++;
+            sumHtml += `<p><strong>${i}.</strong> Your: "${userAns || 'blank'}" → ${ok ? '✓ Correct' : '✗ Wrong (correct: '+correctAns+')'}</p>`;
+        }
+        total += sumScore;
+        const sumExp = document.getElementById('exp-summary');
+        if (sumExp) {
+            sumExp.innerHTML = `<strong>📋 Summary (24-26): ${sumScore}/3</strong>${sumHtml}<div class="word-detail">📍 24: 'audience' (para E) | 25: 'halls' (para E) | 26: 'soundtrack' (para E)</div><br>${getExplanation('summary')}`;
+            sumExp.classList.add('show');
+        }
+        document.getElementById('scoreDisplay').innerText = `${total} / 13`;
+        document.querySelectorAll('input, button, .heading-drag, .drop-slot').forEach(el => {
+            if (el.id !== 'resetQuizBtn') el.disabled = true;
+        });
+        document.querySelectorAll('.heading-drag, .drop-slot.filled').forEach(el => el.setAttribute('draggable', 'false'));
+        const sb = document.getElementById('submitBtn');
+        if (sb) sb.disabled = true;
+    }
+
+    function resetQuiz() {
+        submitted = false;
+        user = {
+            q14: "", q15: "", q16: "", q17: "", q18: "", q19: "",
+            mc20_21: [], mc22_23: [],
+            q24: "", q25: "", q26: ""
+        };
+        renderQuiz();
+        document.getElementById('scoreDisplay').innerText = "0 / 13";
+    }
+
+    // Create drop slots inside the reading panel paragraphs
+    function createDropSlots() {
+        const paras = document.querySelectorAll('.reading-panel p');
+        let paraIndex = 14;
+        paras.forEach(p => {
+            if (p.querySelector('.section-letter')) {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = 'drop-slot';
+                slotDiv.id = `drop-${paraIndex}`;
+                slotDiv.setAttribute('data-para', paraIndex);
+                slotDiv.innerHTML = `<strong>${paraIndex}</strong>`;
+                p.parentNode.insertBefore(slotDiv, p);
+                paraIndex++;
+            }
+        });
+    }
+
+    document.getElementById('resetQuizBtn')?.addEventListener('click', resetQuiz);
+    createDropSlots();
+    renderQuiz();
+</script>
+</body>
+</html>
